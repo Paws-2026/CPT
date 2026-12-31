@@ -322,7 +322,9 @@
           };
         }
         // 3 Photos per week
-        for (let p = 1; p <= 3; p++) {
+const photosThisWeek = (w >= 3) ? 4 : 3;
+for (let p = 1; p <= photosThisWeek; p++) {
+
           const id = `w${w}_p${p}`;
           items[id] = {
             id,
