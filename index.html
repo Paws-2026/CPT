@@ -532,7 +532,7 @@ for (let p = 1; p <= photosThisWeek; p++) {
         }
       });
       const totalDone = videosDone + photosDone;
-      const percent = Math.round((totalDone / 20) * 100);
+      const percent = Math.round((totalDone / 22) * 100);
       return { videosDone, photosDone, totalDone, percent };
     }
 
@@ -543,9 +543,9 @@ for (let p = 1; p <= photosThisWeek; p++) {
       const url = window.location.href;
       return (
         `*${name} (${monthLabel})*\n` +
-        `Progress: *${totalDone}/20* deliverables done (${percent}%)\n` +
+        `Progress: *${totalDone}/22* deliverables done (${percent}%)\n` +
         `• Videos: *${videosDone}/8*\n` +
-        `• Photos: *${photosDone}/12*\n\n` +
+        `• Photos: *${photosDone}/14*\n\n` +
         `View & update live:\n${url}`
       );
     }
@@ -565,9 +565,9 @@ for (let p = 1; p <= photosThisWeek; p++) {
         if (weekBadge) {
           const weekItems = Object.values(monthData.items).filter((i) => i.week === w);
           const wDone = weekItems.filter((i) => i.checked).length;
-          weekBadge.textContent = `${wDone}/5 done`;
+          weekBadge.textContent = `${wDone}/${weekItems.length} done`;
           weekBadge.className =
-            wDone === 5
+            wDone === weekItems.length
               ? 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700'
               : 'text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
         }
