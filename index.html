@@ -622,14 +622,14 @@ for (let p = 1; p <= photosThisWeek; p++) {
         headerBtn.innerHTML = `
           <div class="flex items-center gap-2.5">
             <span class="font-bold text-slate-900 text-base">Week ${w}</span>
-            <span class="text-xs text-slate-400 font-medium hidden sm:inline">2 Videos • 3 Photos</span>
+            <span class="text-xs text-slate-400 font-medium hidden sm:inline">2 Videos • ${w >= 3 ? 4 : 3} Photos</span>
           </div>
           <div class="flex items-center gap-2">
             <span id="week-badge-${w}" class="${
-              wDone === 5
+              wDone === weekItems.length
                 ? 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700'
                 : 'text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600'
-            }">${wDone}/5 done</span>
+            }">${wDone}/${weekItems.length} done</span>
             <svg class="w-5 h-5 text-slate-400 transition-transform duration-200 ${
               isExpanded ? 'rotate-180' : ''
             }" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
