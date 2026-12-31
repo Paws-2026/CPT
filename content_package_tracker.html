@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Content Package Tracker</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Smooth checkmark pop animation */
+    @keyframes checkPop {
+      0% { transform: scale(0.8); }
+      50% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    .check-pop {
+      animation: checkPop 0.22s ease-out;
+    }
+
+    /* Smooth collapsible content */
+    .week-content {
+      transition: max-height 0.28s ease, opacity 0.22s ease;
+      overflow: hidden;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 pb-28 sm:pb-12">
+
+  <!-- Main Container -->
+  <div class="max-w-2xl mx-auto px-3 sm:px-5 pt-4 sm:pt-6">
+
+    <!-- Header Card -->
+    <header class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 mb-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <!-- Editable Project/Client Name -->
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+              <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+              <span id="syncStatusText">Connecting...</span>
+            </span>
+          </div>
+          <div class="relative group flex items-center">
+            <input
+              id="projectNameInput"
+              type="text"
+              value="Client Package Tracker"
+              aria-label="Editable Client or Project Name"
+              class="w-full text-xl sm:text-2xl font-bold text-slate-900 bg-transparent border border-transparent rounded-lg px-1.5 -mx-1.5 py-0.5 hover:bg-slate-50 focus:bg-white focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 transition"
+              placeholder="Enter Client / Project Name"
+            />
+          </div>
+        </div>
+
+        <!-- Month / Year Selector -->
+        <div class="flex items-center gap-2 shrink-0">
+          <input
+            id="monthSelector"
+            type="month"
+            aria-label="Select Month and Year"
+            class="w-full sm:w-auto text-sm font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 transition cursor-pointer"
+          />
+        </div>
+      </div>
+
+      <!-- Summary Progress Dashboard -->
+      <div class="mt-4 pt-4 border-t border-slate-100">
+        <!-- Total Progress Bar -->
+        <div class="flex items-center justify-between text-sm mb-1.5">
+          <span class="font-semibold text-slate-700">Monthly Deliverables</span>
+          <span class="font-bold text-slate-900">
+            <span id="totalDoneCount">0</span> / 20 Completed
+            <span id="totalPercent" class="text-xs font-medium text-slate-500 ml-1">(0%)</span>
+          </span>
+        </div>
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div
+            id="totalProgressBar"
+            class="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500 rounded-full transition-all duration-500 ease-out"
+            style="width: 0%"
+          ></div>
+        </div>
+
+        <!-- Separate Pill / Card Counters for Videos & Photos -->
+        <div class="grid grid-cols-2 gap-3 mt-3.5">
+          <!-- Videos Counter -->
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-indigo-50/70 border border-indigo-100">
+            <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <!-- Video Icon SVG -->
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-medium text-indigo-700">Videos</div>
+              <div class="text-lg font-bold text-indigo-950 leading-tight">
+                <span id="videosDoneCount">0</span> <span class="text-sm font-medium text-indigo-400">/ 8</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Photos Counter -->
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
+            <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <!-- Photo Icon SVG -->
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-medium text-emerald-700">Photos</div>
+              <div class="text-lg font-bold text-emerald-950 leading-tight">
+                <span id="photosDoneCount">0</span> <span class="text-sm font-medium text-emerald-500">/ 12</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons (Desktop / Top Bar) -->
+      <div class="mt-4 flex flex-wrap items-center gap-2">
+        <button
+          id="shareWhatsappBtn"
+          type="button"
+          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1fb858] active:scale-[0.98] text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>
+          </svg>
+          Share on WhatsApp
+        </button>
+
+        <button
+          id="copySummaryBtn"
+          type="button"
+          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 font-semibold text-sm px-3.5 py-2.5 rounded-xl transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          Copy Summary
+        </button>
+
+        <button
+          id="resetMonthBtn"
+          type="button"
+          class="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-medium text-sm px-3 py-2.5 rounded-xl transition cursor-pointer ml-auto"
+          title="Reset all checkboxes for this month"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden sm:inline">Reset Month</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Weekly Breakdown Cards Container -->
+    <main id="weeksContainer" class="space-y-4">
+      <!-- Rendered dynamically by JS -->
+    </main>
+
+    <!-- Footer Note -->
+    <footer class="text-center text-xs text-slate-400 mt-6 pb-4">
+      All changes sync automatically in real time for anyone with this link.
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-all duration-200 z-50 flex items-center gap-2 whitespace-nowrap"
+  >
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toastMessage">Copied!</span>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal (No browser confirm/alert) -->
+  <div
+    id="resetModal"
+    class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-200 z-50"
+  >
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 transform scale-95 transition-transform duration-200" id="resetModalCard">
+      <div class="w-11 h-11 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900">Reset Month Progress?</h3>
+      <p class="text-sm text-slate-600 mt-1">
+        This will uncheck all 8 videos and 12 photos for <strong id="resetModalMonthLabel">this month</strong> and reset their statuses to Pending. Custom titles will be kept.
+      </p>
+      <div class="flex items-center justify-end gap-2 mt-5">
+        <button
+          id="cancelResetBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          id="confirmResetBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer"
+        >
+          Yes, Reset All
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase & App Script -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      onAuthStateChanged,
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot,
+      getDoc,
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    // ---------------------------------------------------------
+    // 1. Default Configuration & Environment Globals
+    // ---------------------------------------------------------
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'content-package-tracker';
+    const hasFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
+
+    // Shared tracker document ID (can be overridden via ?tracker=customId)
+    const urlParams = new URLSearchParams(window.location.search);
+    const trackerId = urlParams.get('tracker') || 'shared-package-tracker';
+
+    // Helper: get current YYYY-MM
+    function getCurrentMonthKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    function formatMonthLabel(monthKey) {
+      try {
+        const [y, m] = monthKey.split('-').map(Number);
+        const date = new Date(y, m - 1, 1);
+        return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      } catch {
+        return monthKey;
+      }
+    }
+
+    function formatShortTime(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return d.toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+      });
+    }
+
+    // Build initial empty month structure: 4 weeks, each with 2 videos & 3 photos
+    function createDefaultMonthData() {
+      const items = {};
+      for (let w = 1; w <= 4; w++) {
+        // 2 Videos per week
+        for (let v = 1; v <= 2; v++) {
+          const id = `w${w}_v${v}`;
+          items[id] = {
+            id,
+            week: w,
+            type: 'video',
+            order: v,
+            title: `Video ${v}`,
+            checked: false,
+            status: 'Pending',
+            note: '',
+            updatedAt: null,
+          };
+        }
+        // 3 Photos per week
+        for (let p = 1; p <= 3; p++) {
+          const id = `w${w}_p${p}`;
+          items[id] = {
+            id,
+            week: w,
+            type: 'photo',
+            order: p,
+            title: `Photo ${p}`,
+            checked: false,
+            status: 'Pending',
+            note: '',
+            updatedAt: null,
+          };
+        }
+      }
+      return {
+        items,
+        updatedAt: Date.now(),
+      };
+    }
+
+    // ---------------------------------------------------------
+    // 2. App State
+    // ---------------------------------------------------------
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
+
+    let currentMonthKey = getCurrentMonthKey();
+    let expandedWeeks = { 1: true, 2: true, 3: true, 4: true };
+
+    let appState = {
+      projectName: 'Client Package Tracker',
+      months: {
+        [currentMonthKey]: createDefaultMonthData(),
+      },
+    };
+
+    // Debounce timer for text inputs
+    let saveDebounceTimer = null;
+
+    // ---------------------------------------------------------
+    // 3. DOM Elements
+    // ---------------------------------------------------------
+    const syncDot = document.getElementById('syncDot');
+    const syncStatusText = document.getElementById('syncStatusText');
+    const projectNameInput = document.getElementById('projectNameInput');
+    const monthSelector = document.getElementById('monthSelector');
+    const totalDoneCount = document.getElementById('totalDoneCount');
+    const totalPercent = document.getElementById('totalPercent');
+    const totalProgressBar = document.getElementById('totalProgressBar');
+    const videosDoneCount = document.getElementById('videosDoneCount');
+    const photosDoneCount = document.getElementById('photosDoneCount');
+    const weeksContainer = document.getElementById('weeksContainer');
+    const shareWhatsappBtn = document.getElementById('shareWhatsappBtn');
+    const copySummaryBtn = document.getElementById('copySummaryBtn');
+    const resetMonthBtn = document.getElementById('resetMonthBtn');
+    const resetModal = document.getElementById('resetModal');
+    const resetModalCard = document.getElementById('resetModalCard');
+    const resetModalMonthLabel = document.getElementById('resetModalMonthLabel');
+    const cancelResetBtn = document.getElementById('cancelResetBtn');
+    const confirmResetBtn = document.getElementById('confirmResetBtn');
+    const toast = document.getElementById('toast');
+    const toastMessage = document.getElementById('toastMessage');
+
+    monthSelector.value = currentMonthKey;
+
+    // ---------------------------------------------------------
+    // 4. UI Helpers (Toast & Sync Status)
+    // ---------------------------------------------------------
+    let toastTimer = null;
+    function showToast(msg) {
+      toastMessage.textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function setSyncStatus(state, label) {
+      syncStatusText.textContent = label;
+      syncDot.className = 'w-2 h-2 rounded-full';
+      if (state === 'live') {
+        syncDot.classList.add('bg-emerald-500');
+      } else if (state === 'syncing') {
+        syncDot.classList.add('bg-amber-400', 'animate-pulse');
+      } else {
+        syncDot.classList.add('bg-slate-400');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 5. Data Access & Persistence (Firestore)
+    // ---------------------------------------------------------
+    function getMonthData() {
+      if (!appState.months[currentMonthKey]) {
+        appState.months[currentMonthKey] = createDefaultMonthData();
+      }
+      return appState.months[currentMonthKey];
+    }
+
+    function getTrackerDocRef() {
+      // Strict Rule 1 path: /artifacts/{appId}/public/data/{collectionName}/{docId}
+      return doc(db, 'artifacts', appId, 'public', 'data', 'trackers', trackerId);
+    }
+
+    async function persistState() {
+      if (!db || !currentUser) return;
+      try {
+        setSyncStatus('syncing', 'Saving...');
+        await setDoc(getTrackerDocRef(), appState, { merge: true });
+        setSyncStatus('live', 'Live sync');
+      } catch (err) {
+        console.error('Error saving tracker state:', err);
+        setSyncStatus('offline', 'Sync error');
+      }
+    }
+
+    function schedulePersist() {
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(() => {
+        persistState();
+      }, 450);
+    }
+
+    // ---------------------------------------------------------
+    // 6. Initialize Firebase & Real-Time Listener
+    // ---------------------------------------------------------
+    async function initFirebase() {
+      if (!hasFirebaseConfig) {
+        setSyncStatus('offline', 'Local mode');
+        renderAll();
+        return;
+      }
+
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Rule 3: Auth before queries
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) return;
+
+        const docRef = getTrackerDocRef();
+        const snap = await getDoc(docRef);
+        if (!snap.exists()) {
+          await setDoc(docRef, appState);
+        }
+
+        unsubscribeSnapshot = onSnapshot(
+          docRef,
+          (snapshot) => {
+            if (snapshot.exists()) {
+              const data = snapshot.data();
+              // Avoid overwriting active focused input abruptly
+              const activeTag = document.activeElement?.tagName;
+              const isTyping = activeTag === 'INPUT';
+              appState = {
+                projectName: data.projectName || 'Client Package Tracker',
+                months: data.months || { [currentMonthKey]: createDefaultMonthData() },
+              };
+              if (!isTyping) {
+                renderAll();
+              } else {
+                updateSummaryDashboard();
+              }
+            }
+            setSyncStatus('live', 'Live sync');
+          },
+          (error) => {
+            console.error('Firestore snapshot error:', error);
+            setSyncStatus('offline', 'Offline');
+          }
+        );
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        setSyncStatus('offline', 'Local mode');
+        renderAll();
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 7. Compute Summary Counts & Share Message
+    // ---------------------------------------------------------
+    function computeStats() {
+      const monthData = getMonthData();
+      const items = Object.values(monthData.items || {});
+      let videosDone = 0;
+      let photosDone = 0;
+      items.forEach((item) => {
+        if (item.checked) {
+          if (item.type === 'video') videosDone++;
+          if (item.type === 'photo') photosDone++;
+        }
+      });
+      const totalDone = videosDone + photosDone;
+      const percent = Math.round((totalDone / 20) * 100);
+      return { videosDone, photosDone, totalDone, percent };
+    }
+
+    function buildSummaryMessage() {
+      const { videosDone, photosDone, totalDone, percent } = computeStats();
+      const monthLabel = formatMonthLabel(currentMonthKey);
+      const name = appState.projectName || 'Content Tracker';
+      const url = window.location.href;
+      return (
+        `*${name} (${monthLabel})*\n` +
+        `Progress: *${totalDone}/20* deliverables done (${percent}%)\n` +
+        `• Videos: *${videosDone}/8*\n` +
+        `• Photos: *${photosDone}/12*\n\n` +
+        `View & update live:\n${url}`
+      );
+    }
+
+    function updateSummaryDashboard() {
+      const { videosDone, photosDone, totalDone, percent } = computeStats();
+      totalDoneCount.textContent = totalDone;
+      totalPercent.textContent = `(${percent}%)`;
+      totalProgressBar.style.width = `${percent}%`;
+      videosDoneCount.textContent = videosDone;
+      photosDoneCount.textContent = photosDone;
+
+      // Also update per-week badges without re-rendering inputs
+      const monthData = getMonthData();
+      for (let w = 1; w <= 4; w++) {
+        const weekBadge = document.getElementById(`week-badge-${w}`);
+        if (weekBadge) {
+          const weekItems = Object.values(monthData.items).filter((i) => i.week === w);
+          const wDone = weekItems.filter((i) => i.checked).length;
+          weekBadge.textContent = `${wDone}/5 done`;
+          weekBadge.className =
+            wDone === 5
+              ? 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700'
+              : 'text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+        }
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 8. Status Tag Styling
+    // ---------------------------------------------------------
+    const STATUS_OPTIONS = ['Pending', 'Shooting', 'Editing', 'Review', 'Done'];
+    const STATUS_COLORS = {
+      Pending: 'bg-slate-100 text-slate-600 border-slate-200',
+      Shooting: 'bg-amber-50 text-amber-700 border-amber-200',
+      Editing: 'bg-sky-50 text-sky-700 border-sky-200',
+      Review: 'bg-violet-50 text-violet-700 border-violet-200',
+      Done: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    };
+
+    // ---------------------------------------------------------
+    // 9. Render UI
+    // ---------------------------------------------------------
+    function renderAll() {
+      projectNameInput.value = appState.projectName || 'Client Package Tracker';
+      updateSummaryDashboard();
+      renderWeeks();
+    }
+
+    function renderWeeks() {
+      const monthData = getMonthData();
+      const allItems = Object.values(monthData.items || {});
+      weeksContainer.innerHTML = '';
+
+      for (let w = 1; w <= 4; w++) {
+        const weekItems = allItems
+          .filter((item) => item.week === w)
+          .sort((a, b) => {
+            if (a.type !== b.type) return a.type === 'video' ? -1 : 1;
+            return a.order - b.order;
+          });
+
+        const wDone = weekItems.filter((i) => i.checked).length;
+        const isExpanded = expandedWeeks[w] !== false;
+
+        const card = document.createElement('section');
+        card.className = 'bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden';
+
+        // Week Header (collapsible toggle)
+        const headerBtn = document.createElement('button');
+        headerBtn.type = 'button';
+        headerBtn.className =
+          'w-full flex items-center justify-between px-4 sm:px-5 py-3.5 bg-slate-50/60 hover:bg-slate-50 transition cursor-pointer text-left';
+        headerBtn.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="font-bold text-slate-900 text-base">Week ${w}</span>
+            <span class="text-xs text-slate-400 font-medium hidden sm:inline">2 Videos • 3 Photos</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="week-badge-${w}" class="${
+              wDone === 5
+                ? 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700'
+                : 'text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600'
+            }">${wDone}/5 done</span>
+            <svg class="w-5 h-5 text-slate-400 transition-transform duration-200 ${
+              isExpanded ? 'rotate-180' : ''
+            }" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        `;
+        headerBtn.addEventListener('click', () => {
+          expandedWeeks[w] = !isExpanded;
+          renderWeeks();
+        });
+
+        card.appendChild(headerBtn);
+
+        // Week Body
+        const body = document.createElement('div');
+        body.className = `week-content divide-y divide-slate-100 ${isExpanded ? 'block' : 'hidden'}`;
+
+        weekItems.forEach((item) => {
+          const isVideo = item.type === 'video';
+          const row = document.createElement('div');
+          row.className = `px-3.5 sm:px-5 py-3.5 transition-colors ${
+            item.checked ? 'bg-slate-50/60' : 'bg-white'
+          }`;
+
+          const accentCheck = isVideo
+            ? item.checked
+              ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm check-pop'
+              : 'bg-white border-indigo-300 hover:border-indigo-500 text-transparent'
+            : item.checked
+              ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm check-pop'
+              : 'bg-white border-emerald-300 hover:border-emerald-500 text-transparent';
+
+          const typePill = isVideo
+            ? '<span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-100 shrink-0">Video</span>'
+            : '<span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-100 shrink-0">Photo</span>';
+
+          const statusClass = STATUS_COLORS[item.status] || STATUS_COLORS.Pending;
+
+          row.innerHTML = `
+            <div class="flex items-start gap-3">
+              <!-- Large Touch-Friendly Checkbox -->
+              <button
+                type="button"
+                aria-label="Toggle ${item.title}"
+                class="mt-0.5 w-8 h-8 rounded-xl border-2 flex items-center justify-center shrink-0 transition cursor-pointer ${accentCheck}"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </button>
+
+              <!-- Item Content -->
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  ${typePill}
+                  <input
+                    type="text"
+                    data-role="title"
+                    value="${escapeAttr(item.title)}"
+                    class="w-full text-sm sm:text-base font-semibold bg-transparent border border-transparent rounded-md px-1 -mx-1 py-0.5 focus:bg-white focus:border-slate-300 focus:outline-none transition ${
+                      item.checked ? 'line-through text-slate-400' : 'text-slate-800'
+                    }"
+                    placeholder="Deliverable title"
+                  />
+                </div>
+
+                <!-- Status Select, Note Input & Timestamp -->
+                <div class="flex flex-wrap items-center gap-2 mt-2">
+                  <select
+                    data-role="status"
+                    class="text-xs font-medium border rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-slate-200 cursor-pointer ${statusClass}"
+                  >
+                    ${STATUS_OPTIONS.map(
+                      (st) =>
+                        `<option value="${st}" ${item.status === st ? 'selected' : ''}>${st}</option>`
+                    ).join('')}
+                  </select>
+
+                  <input
+                    type="text"
+                    data-role="note"
+                    value="${escapeAttr(item.note || '')}"
+                    placeholder="Add note (optional)..."
+                    class="flex-1 min-w-[120px] text-xs text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1 focus:bg-white focus:border-slate-300 focus:outline-none transition"
+                  />
+
+                  ${
+                    item.updatedAt
+                      ? `<span class="text-[11px] text-slate-400 ml-auto shrink-0">${formatShortTime(
+                          item.updatedAt
+                        )}</span>`
+                      : ''
+                  }
+                </div>
+              </div>
+            </div>
+          `;
+
+          // Wire up Checkbox Toggle
+          const checkBtn = row.querySelector('button[aria-label^="Toggle"]');
+          checkBtn.addEventListener('click', () => {
+            const newChecked = !item.checked;
+            item.checked = newChecked;
+            item.status = newChecked ? 'Done' : item.status === 'Done' ? 'Pending' : item.status;
+            item.updatedAt = Date.now();
+            monthData.updatedAt = Date.now();
+            renderAll();
+            persistState();
+          });
+
+          // Wire up Editable Title
+          const titleInput = row.querySelector('input[data-role="title"]');
+          titleInput.addEventListener('input', (e) => {
+            item.title = e.target.value;
+            item.updatedAt = Date.now();
+            monthData.updatedAt = Date.now();
+            schedulePersist();
+          });
+
+          // Wire up Status Select
+          const statusSelect = row.querySelector('select[data-role="status"]');
+          statusSelect.addEventListener('change', (e) => {
+            item.status = e.target.value;
+            if (item.status === 'Done') {
+              item.checked = true;
+            }
+            item.updatedAt = Date.now();
+            monthData.updatedAt = Date.now();
+            renderAll();
+            persistState();
+          });
+
+          // Wire up Note Input
+          const noteInput = row.querySelector('input[data-role="note"]');
+          noteInput.addEventListener('input', (e) => {
+            item.note = e.target.value;
+            item.updatedAt = Date.now();
+            monthData.updatedAt = Date.now();
+            schedulePersist();
+          });
+
+          body.appendChild(row);
+        });
+
+        card.appendChild(body);
+        weeksContainer.appendChild(card);
+      }
+    }
+
+    function escapeAttr(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // ---------------------------------------------------------
+    // 10. Event Listeners (Header, Share, Copy, Reset)
+    // ---------------------------------------------------------
+    projectNameInput.addEventListener('input', (e) => {
+      appState.projectName = e.target.value;
+      schedulePersist();
+    });
+
+    monthSelector.addEventListener('change', (e) => {
+      if (!e.target.value) return;
+      currentMonthKey = e.target.value;
+      if (!appState.months[currentMonthKey]) {
+        appState.months[currentMonthKey] = createDefaultMonthData();
+        persistState();
+      }
+      renderAll();
+    });
+
+    // Share on WhatsApp
+    shareWhatsappBtn.addEventListener('click', () => {
+      const message = buildSummaryMessage();
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    });
+
+    // Copy Summary Text (using execCommand for iFrame compatibility)
+    copySummaryBtn.addEventListener('click', () => {
+      const text = buildSummaryMessage();
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.setAttribute('readonly', '');
+      temp.style.position = 'fixed';
+      temp.style.left = '-9999px';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('Summary copied for WhatsApp!');
+      } catch (err) {
+        showToast('Could not copy text');
+      }
+      document.body.removeChild(temp);
+    });
+
+    // Reset Month Modal
+    function openResetModal() {
+      resetModalMonthLabel.textContent = formatMonthLabel(currentMonthKey);
+      resetModal.classList.remove('opacity-0', 'pointer-events-none');
+      resetModalCard.classList.remove('scale-95');
+      resetModalCard.classList.add('scale-100');
+    }
+
+    function closeResetModal() {
+      resetModal.classList.add('opacity-0', 'pointer-events-none');
+      resetModalCard.classList.add('scale-95');
+      resetModalCard.classList.remove('scale-100');
+    }
+
+    resetMonthBtn.addEventListener('click', openResetModal);
+    cancelResetBtn.addEventListener('click', closeResetModal);
+    resetModal.addEventListener('click', (e) => {
+      if (e.target === resetModal) closeResetModal();
+    });
+
+    confirmResetBtn.addEventListener('click', () => {
+      const monthData = getMonthData();
+      Object.values(monthData.items).forEach((item) => {
+        item.checked = false;
+        item.status = 'Pending';
+        item.note = '';
+        item.updatedAt = null;
+      });
+      monthData.updatedAt = Date.now();
+      closeResetModal();
+      renderAll();
+      persistState();
+      showToast('Month progress reset');
+    });
+
+    // ---------------------------------------------------------
+    // 11. Boot
+    // ---------------------------------------------------------
+    renderAll();
+    initFirebase();
+  </script>
+</body>
+</html>
