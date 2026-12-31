@@ -516,7 +516,7 @@ for (let p = 1; p <= photosThisWeek; p++) {
         );
       } catch (err) {
         console.error('Firebase init error:', err);
-        setSyncStatus('offline', 'Local mode');
+        setSyncStatus('offline', err.code || err.message);
         renderAll();
       }
     }
