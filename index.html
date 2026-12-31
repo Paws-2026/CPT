@@ -457,14 +457,18 @@ for (let p = 1; p <= photosThisWeek; p++) {
     // 6. Initialize Firebase & Real-Time Listener
     // ---------------------------------------------------------
     async function initFirebase() {
-      if (!hasFirebaseConfig) {
-        setSyncStatus('offline', 'Local mode');
-        renderAll();
-        return;
-      }
-
       try {
-        const firebaseConfig = JSON.parse(__firebase_config);
+            const firebaseConfig = {
+      apiKey: "AIzaSyArhGywE2BtDHXggnV1ERmRN8PvIYmE01Y",
+      authDomain: "client-package-tracker.firebaseapp.com",
+      databaseURL: "https://client-package-tracker-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "client-package-tracker",
+      storageBucket: "client-package-tracker.firebasestorage.app",
+      messagingSenderId: "481233099517",
+      appId: "1:481233099517:web:9d02ab9b665db57f11fc94",
+      measurementId: "G-RR0GLSXTGM"
+    };
+
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
