@@ -32,7 +32,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Smooth checkmark pop animation */
     @keyframes checkPop {
       0% { transform: scale(0.8); }
       50% { transform: scale(1.12); }
@@ -42,13 +41,11 @@
       animation: checkPop 0.22s ease-out;
     }
 
-    /* Smooth collapsible content */
     .week-content {
       transition: max-height 0.28s ease, opacity 0.22s ease;
       overflow: hidden;
     }
 
-    /* Custom subtle scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -63,6 +60,36 @@
 
   <!-- Main Container -->
   <div class="max-w-2xl mx-auto px-3 sm:px-5 pt-4 sm:pt-6">
+
+    <!-- Client Switcher Bar -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3 mb-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+      <div class="flex items-center gap-2 flex-1 min-w-[160px]">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 pl-1 shrink-0">Client</span>
+        <select
+          id="clientSelect"
+          aria-label="Select Client"
+          class="flex-1 text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 cursor-pointer"
+        >
+          <option value="shared-package-tracker">Default Client</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+        <button
+          id="renameClientBtn"
+          type="button"
+          class="flex-1 sm:flex-none px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 active:scale-[0.98] transition cursor-pointer"
+        >
+          Rename
+        </button>
+        <button
+          id="addClientBtn"
+          type="button"
+          class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] shadow-sm transition cursor-pointer"
+        >
+          + Add Client
+        </button>
+      </div>
+    </div>
 
     <!-- Header Card -->
     <header class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 mb-4">
@@ -121,7 +148,6 @@
           <!-- Videos Counter -->
           <div class="flex items-center gap-3 p-3 rounded-xl bg-indigo-50/70 border border-indigo-100">
             <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-              <!-- Video Icon SVG -->
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
               </svg>
@@ -137,7 +163,6 @@
           <!-- Photos Counter -->
           <div class="flex items-center gap-3 p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
             <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-              <!-- Photo Icon SVG -->
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
@@ -152,7 +177,7 @@
         </div>
       </div>
 
-      <!-- Action Buttons (Desktop / Top Bar) -->
+      <!-- Action Buttons -->
       <div class="mt-4 flex flex-wrap items-center gap-2">
         <button
           id="shareWhatsappBtn"
@@ -191,11 +216,8 @@
     </header>
 
     <!-- Weekly Breakdown Cards Container -->
-    <main id="weeksContainer" class="space-y-4">
-      <!-- Rendered dynamically by JS -->
-    </main>
+    <main id="weeksContainer" class="space-y-4"></main>
 
-    <!-- Footer Note -->
     <footer class="text-center text-xs text-slate-400 mt-6 pb-4">
       All changes sync automatically in real time for anyone with this link.
     </footer>
@@ -212,7 +234,7 @@
     <span id="toastMessage">Copied!</span>
   </div>
 
-  <!-- Custom Reset Confirmation Modal (No browser confirm/alert) -->
+  <!-- Custom Reset Confirmation Modal -->
   <div
     id="resetModal"
     class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-200 z-50"
@@ -225,7 +247,7 @@
       </div>
       <h3 class="text-lg font-bold text-slate-900">Reset Month Progress?</h3>
       <p class="text-sm text-slate-600 mt-1">
-        This will uncheck all 8 videos and 12 photos for <strong id="resetModalMonthLabel">this month</strong> and reset their statuses to Pending. Custom titles will be kept.
+        This will uncheck all 8 videos and 14 photos for <strong id="resetModalMonthLabel">this month</strong> and reset their statuses to Pending. Custom titles will be kept.
       </p>
       <div class="flex items-center justify-end gap-2 mt-5">
         <button
@@ -253,7 +275,6 @@
       getAuth,
       signInAnonymously,
       signInWithCustomToken,
-      onAuthStateChanged,
     } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
     import {
       getFirestore,
@@ -264,16 +285,19 @@
     } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
     // ---------------------------------------------------------
-    // 1. Default Configuration & Environment Globals
+    // 1. Default Configuration & Client Setup
     // ---------------------------------------------------------
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'content-package-tracker';
-    const hasFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
+    const DEFAULT_TRACKER_ID = 'shared-package-tracker';
 
-    // Shared tracker document ID (can be overridden via ?tracker=customId)
     const urlParams = new URLSearchParams(window.location.search);
-    const trackerId = urlParams.get('tracker') || 'shared-package-tracker';
+    let currentClientId =
+      urlParams.get('tracker') ||
+      localStorage.getItem('activeClientId') ||
+      DEFAULT_TRACKER_ID;
 
-    // Helper: get current YYYY-MM
+    let clientsList = [{ id: DEFAULT_TRACKER_ID, name: 'Client Package Tracker' }];
+
     function getCurrentMonthKey() {
       const now = new Date();
       const y = now.getFullYear();
@@ -302,11 +326,9 @@
       });
     }
 
-    // Build initial empty month structure: 4 weeks, each with 2 videos & 3 photos
     function createDefaultMonthData() {
       const items = {};
       for (let w = 1; w <= 4; w++) {
-        // 2 Videos per week
         for (let v = 1; v <= 2; v++) {
           const id = `w${w}_v${v}`;
           items[id] = {
@@ -321,10 +343,8 @@
             updatedAt: null,
           };
         }
-        // 3 Photos per week
-const photosThisWeek = (w >= 3) ? 4 : 3;
-for (let p = 1; p <= photosThisWeek; p++) {
-
+        const photosThisWeek = w >= 3 ? 4 : 3;
+        for (let p = 1; p <= photosThisWeek; p++) {
           const id = `w${w}_p${p}`;
           items[id] = {
             id,
@@ -363,12 +383,14 @@ for (let p = 1; p <= photosThisWeek; p++) {
       },
     };
 
-    // Debounce timer for text inputs
     let saveDebounceTimer = null;
 
     // ---------------------------------------------------------
     // 3. DOM Elements
     // ---------------------------------------------------------
+    const clientSelect = document.getElementById('clientSelect');
+    const addClientBtn = document.getElementById('addClientBtn');
+    const renameClientBtn = document.getElementById('renameClientBtn');
     const syncDot = document.getElementById('syncDot');
     const syncStatusText = document.getElementById('syncStatusText');
     const projectNameInput = document.getElementById('projectNameInput');
@@ -393,7 +415,7 @@ for (let p = 1; p <= photosThisWeek; p++) {
     monthSelector.value = currentMonthKey;
 
     // ---------------------------------------------------------
-    // 4. UI Helpers (Toast & Sync Status)
+    // 4. UI Helpers
     // ---------------------------------------------------------
     let toastTimer = null;
     function showToast(msg) {
@@ -419,19 +441,72 @@ for (let p = 1; p <= photosThisWeek; p++) {
       }
     }
 
+    function escapeAttr(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
     // ---------------------------------------------------------
-    // 5. Data Access & Persistence (Firestore)
+    // 5. Data Access & Multi-Client Persistence (Firestore)
     // ---------------------------------------------------------
+    function getClientsListRef() {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'clients_meta', 'index');
+    }
+
+    function getTrackerDocRef(clientId = currentClientId) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'trackers', clientId);
+    }
+
+    function renderClientsDropdown() {
+      clientSelect.innerHTML = clientsList
+        .map(
+          (c) =>
+            `<option value="${escapeAttr(c.id)}" ${
+              c.id === currentClientId ? 'selected' : ''
+            }>${escapeAttr(c.name)}</option>`
+        )
+        .join('');
+    }
+
+    async function loadClientsList() {
+      if (!db || !currentUser) return;
+      try {
+        const ref = getClientsListRef();
+        const snap = await getDoc(ref);
+        if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length > 0) {
+          clientsList = snap.data().list;
+        } else {
+          clientsList = [{ id: DEFAULT_TRACKER_ID, name: 'Client Package Tracker' }];
+          await setDoc(ref, { list: clientsList });
+        }
+
+        if (!clientsList.some((c) => c.id === currentClientId)) {
+          currentClientId = clientsList[0].id;
+          localStorage.setItem('activeClientId', currentClientId);
+        }
+        renderClientsDropdown();
+      } catch (err) {
+        console.error('Error loading clients list:', err);
+      }
+    }
+
+    async function saveClientsList() {
+      if (!db || !currentUser) return;
+      try {
+        await setDoc(getClientsListRef(), { list: clientsList });
+      } catch (err) {
+        console.error('Error saving clients list:', err);
+      }
+    }
+
     function getMonthData() {
       if (!appState.months[currentMonthKey]) {
         appState.months[currentMonthKey] = createDefaultMonthData();
       }
       return appState.months[currentMonthKey];
-    }
-
-    function getTrackerDocRef() {
-      // Strict Rule 1 path: /artifacts/{appId}/public/data/{collectionName}/{docId}
-      return doc(db, 'artifacts', appId, 'public', 'data', 'trackers', trackerId);
     }
 
     async function persistState() {
@@ -453,27 +528,77 @@ for (let p = 1; p <= photosThisWeek; p++) {
       }, 450);
     }
 
+    async function subscribeToCurrentClient() {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
+      if (!db || !currentUser) return;
+      setSyncStatus('syncing', 'Loading...');
+
+      const docRef = getTrackerDocRef(currentClientId);
+      const activeClientObj = clientsList.find((c) => c.id === currentClientId);
+
+      const snap = await getDoc(docRef);
+      if (!snap.exists()) {
+        appState = {
+          projectName: activeClientObj ? activeClientObj.name : 'Client Package Tracker',
+          months: {
+            [currentMonthKey]: createDefaultMonthData(),
+          },
+        };
+        await setDoc(docRef, appState);
+      }
+
+      unsubscribeSnapshot = onSnapshot(
+        docRef,
+        (snapshot) => {
+          if (snapshot.exists()) {
+            const data = snapshot.data();
+            const activeTag = document.activeElement?.tagName;
+            const isTyping = activeTag === 'INPUT';
+            appState = {
+              projectName:
+                data.projectName ||
+                (activeClientObj ? activeClientObj.name : 'Client Package Tracker'),
+              months: data.months || { [currentMonthKey]: createDefaultMonthData() },
+            };
+            if (!isTyping) {
+              renderAll();
+            } else {
+              updateSummaryDashboard();
+            }
+          }
+          setSyncStatus('live', 'Live sync');
+        },
+        (error) => {
+          console.error('Firestore snapshot error:', error);
+          setSyncStatus('offline', 'Offline');
+        }
+      );
+    }
+
     // ---------------------------------------------------------
-    // 6. Initialize Firebase & Real-Time Listener
+    // 6. Initialize Firebase
     // ---------------------------------------------------------
     async function initFirebase() {
       try {
-            const firebaseConfig = {
-      apiKey: "AIzaSyArhGywE2BtDHXggnV1ERmRN8PvIYmE01Y",
-      authDomain: "client-package-tracker.firebaseapp.com",
-      databaseURL: "https://client-package-tracker-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "client-package-tracker",
-      storageBucket: "client-package-tracker.firebasestorage.app",
-      messagingSenderId: "481233099517",
-      appId: "1:481233099517:web:9d02ab9b665db57f11fc94",
-      measurementId: "G-RR0GLSXTGM"
-    };
+        const firebaseConfig = {
+          apiKey: "AIzaSyArhGywE2BtDHXggnV1ERmRN8PvIYmE01Y",
+          authDomain: "client-package-tracker.firebaseapp.com",
+          databaseURL: "https://client-package-tracker-default-rtdb.asia-southeast1.firebasedatabase.app",
+          projectId: "client-package-tracker",
+          storageBucket: "client-package-tracker.firebasestorage.app",
+          messagingSenderId: "481233099517",
+          appId: "1:481233099517:web:9d02ab9b665db57f11fc94",
+          measurementId: "G-RR0GLSXTGM"
+        };
 
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
 
-        // Rule 3: Auth before queries
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           await signInWithCustomToken(auth, __initial_auth_token);
         } else {
@@ -483,37 +608,8 @@ for (let p = 1; p <= photosThisWeek; p++) {
         currentUser = auth.currentUser;
         if (!currentUser) return;
 
-        const docRef = getTrackerDocRef();
-        const snap = await getDoc(docRef);
-        if (!snap.exists()) {
-          await setDoc(docRef, appState);
-        }
-
-        unsubscribeSnapshot = onSnapshot(
-          docRef,
-          (snapshot) => {
-            if (snapshot.exists()) {
-              const data = snapshot.data();
-              // Avoid overwriting active focused input abruptly
-              const activeTag = document.activeElement?.tagName;
-              const isTyping = activeTag === 'INPUT';
-              appState = {
-                projectName: data.projectName || 'Client Package Tracker',
-                months: data.months || { [currentMonthKey]: createDefaultMonthData() },
-              };
-              if (!isTyping) {
-                renderAll();
-              } else {
-                updateSummaryDashboard();
-              }
-            }
-            setSyncStatus('live', 'Live sync');
-          },
-          (error) => {
-            console.error('Firestore snapshot error:', error);
-            setSyncStatus('offline', 'Offline');
-          }
-        );
+        await loadClientsList();
+        await subscribeToCurrentClient();
       } catch (err) {
         console.error('Firebase init error:', err);
         setSyncStatus('offline', err.code || err.message);
@@ -544,13 +640,14 @@ for (let p = 1; p <= photosThisWeek; p++) {
       const { videosDone, photosDone, totalDone, percent } = computeStats();
       const monthLabel = formatMonthLabel(currentMonthKey);
       const name = appState.projectName || 'Content Tracker';
-      const url = window.location.href;
+      const url = new URL(window.location.href);
+      url.searchParams.set('tracker', currentClientId);
       return (
         `*${name} (${monthLabel})*\n` +
         `Progress: *${totalDone}/22* deliverables done (${percent}%)\n` +
         `• Videos: *${videosDone}/8*\n` +
         `• Photos: *${photosDone}/14*\n\n` +
-        `View & update live:\n${url}`
+        `View & update live:\n${url.toString()}`
       );
     }
 
@@ -562,7 +659,6 @@ for (let p = 1; p <= photosThisWeek; p++) {
       videosDoneCount.textContent = videosDone;
       photosDoneCount.textContent = photosDone;
 
-      // Also update per-week badges without re-rendering inputs
       const monthData = getMonthData();
       for (let w = 1; w <= 4; w++) {
         const weekBadge = document.getElementById(`week-badge-${w}`);
@@ -618,7 +714,6 @@ for (let p = 1; p <= photosThisWeek; p++) {
         const card = document.createElement('section');
         card.className = 'bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden';
 
-        // Week Header (collapsible toggle)
         const headerBtn = document.createElement('button');
         headerBtn.type = 'button';
         headerBtn.className =
@@ -648,7 +743,6 @@ for (let p = 1; p <= photosThisWeek; p++) {
 
         card.appendChild(headerBtn);
 
-        // Week Body
         const body = document.createElement('div');
         body.className = `week-content divide-y divide-slate-100 ${isExpanded ? 'block' : 'hidden'}`;
 
@@ -675,7 +769,6 @@ for (let p = 1; p <= photosThisWeek; p++) {
 
           row.innerHTML = `
             <div class="flex items-start gap-3">
-              <!-- Large Touch-Friendly Checkbox -->
               <button
                 type="button"
                 aria-label="Toggle ${item.title}"
@@ -686,7 +779,6 @@ for (let p = 1; p <= photosThisWeek; p++) {
                 </svg>
               </button>
 
-              <!-- Item Content -->
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2">
                   ${typePill}
@@ -701,7 +793,6 @@ for (let p = 1; p <= photosThisWeek; p++) {
                   />
                 </div>
 
-                <!-- Status Select, Note Input & Timestamp -->
                 <div class="flex flex-wrap items-center gap-2 mt-2">
                   <select
                     data-role="status"
@@ -733,7 +824,6 @@ for (let p = 1; p <= photosThisWeek; p++) {
             </div>
           `;
 
-          // Wire up Checkbox Toggle
           const checkBtn = row.querySelector('button[aria-label^="Toggle"]');
           checkBtn.addEventListener('click', () => {
             const newChecked = !item.checked;
@@ -745,7 +835,6 @@ for (let p = 1; p <= photosThisWeek; p++) {
             persistState();
           });
 
-          // Wire up Editable Title
           const titleInput = row.querySelector('input[data-role="title"]');
           titleInput.addEventListener('input', (e) => {
             item.title = e.target.value;
@@ -754,7 +843,6 @@ for (let p = 1; p <= photosThisWeek; p++) {
             schedulePersist();
           });
 
-          // Wire up Status Select
           const statusSelect = row.querySelector('select[data-role="status"]');
           statusSelect.addEventListener('change', (e) => {
             item.status = e.target.value;
@@ -767,7 +855,6 @@ for (let p = 1; p <= photosThisWeek; p++) {
             persistState();
           });
 
-          // Wire up Note Input
           const noteInput = row.querySelector('input[data-role="note"]');
           noteInput.addEventListener('input', (e) => {
             item.note = e.target.value;
@@ -784,19 +871,67 @@ for (let p = 1; p <= photosThisWeek; p++) {
       }
     }
 
-    function escapeAttr(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/"/g, '&quot;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    }
+    // ---------------------------------------------------------
+    // 10. Event Listeners (Clients, Header, Share, Copy, Reset)
+    // ---------------------------------------------------------
+    clientSelect.addEventListener('change', async (e) => {
+      currentClientId = e.target.value;
+      localStorage.setItem('activeClientId', currentClientId);
+      await subscribeToCurrentClient();
+      showToast('Switched client');
+    });
 
-    // ---------------------------------------------------------
-    // 10. Event Listeners (Header, Share, Copy, Reset)
-    // ---------------------------------------------------------
+    addClientBtn.addEventListener('click', async () => {
+      const name = prompt('Enter new client name:');
+      if (!name || !name.trim()) return;
+      const cleanName = name.trim();
+      const baseSlug = cleanName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'client';
+      let id = baseSlug;
+      if (clientsList.some((c) => c.id === id)) {
+        id = `${baseSlug}-${Date.now().toString().slice(-4)}`;
+      }
+
+      clientsList.push({ id, name: cleanName });
+      await saveClientsList();
+      currentClientId = id;
+      localStorage.setItem('activeClientId', currentClientId);
+      renderClientsDropdown();
+      await subscribeToCurrentClient();
+      showToast(`Added "${cleanName}"`);
+    });
+
+    renameClientBtn.addEventListener('click', async () => {
+      const current = clientsList.find((c) => c.id === currentClientId);
+      const newName = prompt('Rename client:', current ? current.name : appState.projectName);
+      if (!newName || !newName.trim()) return;
+      const cleanName = newName.trim();
+
+      if (current) {
+        current.name = cleanName;
+      } else {
+        clientsList.push({ id: currentClientId, name: cleanName });
+      }
+      await saveClientsList();
+      renderClientsDropdown();
+
+      appState.projectName = cleanName;
+      renderAll();
+      await persistState();
+      showToast(`Renamed to "${cleanName}"`);
+    });
+
     projectNameInput.addEventListener('input', (e) => {
-      appState.projectName = e.target.value;
+      const newName = e.target.value;
+      appState.projectName = newName;
+      const current = clientsList.find((c) => c.id === currentClientId);
+      if (current && newName.trim()) {
+        current.name = newName.trim();
+        renderClientsDropdown();
+        saveClientsList();
+      }
       schedulePersist();
     });
 
@@ -810,14 +945,12 @@ for (let p = 1; p <= photosThisWeek; p++) {
       renderAll();
     });
 
-    // Share on WhatsApp
     shareWhatsappBtn.addEventListener('click', () => {
       const message = buildSummaryMessage();
       const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
       window.open(waUrl, '_blank', 'noopener,noreferrer');
     });
 
-    // Copy Summary Text (using execCommand for iFrame compatibility)
     copySummaryBtn.addEventListener('click', () => {
       const text = buildSummaryMessage();
       const temp = document.createElement('textarea');
@@ -836,7 +969,6 @@ for (let p = 1; p <= photosThisWeek; p++) {
       document.body.removeChild(temp);
     });
 
-    // Reset Month Modal
     function openResetModal() {
       resetModalMonthLabel.textContent = formatMonthLabel(currentMonthKey);
       resetModal.classList.remove('opacity-0', 'pointer-events-none');
